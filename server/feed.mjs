@@ -107,7 +107,10 @@ async function dgaContracts() {
     })
   }))
   const completed = settled.filter(result => result.status === 'fulfilled')
-  if (!completed.length) throw new Error('DGA search unavailable')
+  if (!completed.length) {
+    const reasons = [...new Set(settled.map(result => result.reason?.message).filter(Boolean))]
+    throw new Error('DGA search unavailable (' + reasons.join(', ') + ')')
+  }
 
   const events = new Map()
   const records = new Map(completed.flatMap(result => result.value).map(entry => [entry.id, entry]))

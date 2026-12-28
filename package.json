@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,6 +13,7 @@
     "refresh": "node scripts/refresh.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.8",
     "cheerio": "^1.1.2",
     "lucide-react": "^0.555.0",
     "react": "^19.2.1",
