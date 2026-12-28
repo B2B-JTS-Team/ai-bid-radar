@@ -24,4 +24,4 @@ npm run build
 
 ## Deploy
 
-Vercel ใช้ Vite preset, Node.js 24 และการตั้งค่าจาก `vercel.json`. ไม่ต้องเพิ่ม environment variable สำหรับแหล่งข้อมูลปัจจุบัน เมื่อเชื่อม GitHub repo แล้ว การ push โค้ดขึ้น production branch จะเริ่ม build ใหม่ภายใต้สิทธิ์ที่ Vercel กำหนด
+Vercel ใช้ Vite preset, Node.js 24 และการตั้งค่าจาก `vercel.json`. ไม่ต้องเพิ่ม environment variable สำหรับแหล่งข้อมูลปัจจุบัน โปรเจกต์ Vercel เชื่อมกับ GitHub repo `B2B-JTS-Team/ai-bid-radar` แล้ว การ push ขึ้น `main` จะเริ่ม production build สำหรับ [AI Bid Radar](https://ai-bid-radar.vercel.app/)
