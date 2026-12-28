@@ -1,0 +1,171 @@
+{
+  "checkedAt": "2026-12-28T09:51:51.464Z",
+  "sources": [
+    {
+      "id": "dga-procurement",
+      "name": "DGA · จัดซื้อจัดจ้าง",
+      "url": "https://www.dga.or.th/procurement/tender/",
+      "description": "ประกาศประมูล ร่าง TOR และแผนจัดซื้อของสำนักงานพัฒนารัฐบาลดิจิทัล",
+      "state": "ok"
+    },
+    {
+      "id": "etda-procurement",
+      "name": "ETDA · จัดซื้อจัดจ้าง",
+      "url": "https://www.etda.or.th/th/newsevents/announce/etda-procurement.aspx",
+      "description": "ประกาศจัดซื้อและจ้างงานเทคโนโลยีจาก สพธอ.",
+      "state": "failed"
+    },
+    {
+      "id": "ptt-plans",
+      "name": "ปตท. · แผนจัดซื้อจัดจ้าง",
+      "url": "https://procurement.pttplc.com/th/plan/index",
+      "description": "แผนจัดซื้อจัดจ้างที่ลงประกาศบนระบบจัดหาของ ปตท.",
+      "state": "ok"
+    },
+    {
+      "id": "scbx-news",
+      "name": "SCBX · ข่าวองค์กร",
+      "url": "https://www.scbx.com/th/news/",
+      "description": "ข่าวการลงทุนและการนำ AI ไปใช้ที่ SCBX เผยแพร่โดยตรง",
+      "state": "ok"
+    },
+    {
+      "id": "true-news",
+      "name": "True Corporation · ข่าวองค์กร",
+      "url": "https://www.true.th/blog/",
+      "description": "ข่าวการพัฒนาและใช้งาน AI จากทรู คอร์ปอเรชั่น",
+      "state": "ok"
+    }
+  ],
+  "items": [
+    {
+      "id": "true-news:/blog/new-year/",
+      "sourceId": "true-news",
+      "title": "ทรู คอร์ปอเรชั่น เตรียมพร้อมโครงข่าย 5G รับปีใหม่ 2570 ใช้ AI คาดการณ์ปริมาณการใช้ดาต้า ผสาน Mobility Data รองรับทุกการเดินทางทั่วไทยและทุกความสุขในคืนเคานต์ดาวน์",
+      "organization": "ทรู คอร์ปอเรชั่น",
+      "sector": "enterprise",
+      "kind": "news",
+      "category": "Data Analytics",
+      "publishedAt": "2026-12-25",
+      "url": "https://www.true.th/blog/new-year/"
+    },
+    {
+      "id": "etda-2d8fe666-272c-4431-a7a9-535a88f7789c",
+      "sourceId": "etda-procurement",
+      "title": "จ้างส่งเสริมให้เกิดการพัฒนานวัตกรรม AI อย่างมีธรรมาภิบาล สำหรับกลุ่มอุตสาหกรรมเป้าหมาย",
+      "organization": "สำนักงานพัฒนาธุรกรรมทางอิเล็กทรอนิกส์ (ETDA)",
+      "sector": "government",
+      "kind": "bid",
+      "category": "AI Solution",
+      "method": "e-Bidding",
+      "publishedAt": "2026-12-22",
+      "url": "https://www.etda.or.th/getattachment/2d8fe666-272c-4431-a7a9-535a88f7789c/announce.pdf.aspx",
+      "budget": 6953125.17,
+      "budgetType": "reference",
+      "deadline": "2027-01-08T12:00:00+07:00",
+      "summary": "ETDA เปิด e-bidding งานส่งเสริมการพัฒนานวัตกรรม AI สำหรับกลุ่มอุตสาหกรรมเป้าหมาย ยื่นผ่าน e-GP วันที่ 8 มกราคม 2570 เวลา 09.00–12.00 น. และมีกำหนดนำเสนอวันที่ 11 มกราคม 2570",
+      "ended": false
+    },
+    {
+      "id": "ptt-plan:เช่าใช้คอมพิวเตอร์เพื่อสนับสนุนงาน ai space",
+      "sourceId": "ptt-plans",
+      "title": "เช่าใช้คอมพิวเตอร์เพื่อสนับสนุนงาน AI Space",
+      "organization": "บริษัท ปตท. จำกัด (มหาชน)",
+      "sector": "state",
+      "kind": "plan",
+      "category": "AI Infrastructure",
+      "publishedAt": "2026-12-14",
+      "budget": 932184,
+      "summary": "ประกาศแผนของ ปตท. คาดประกาศจัดซื้อจัดจ้าง ธ.ค. 2569 ค้นด้วยชื่อโครงการในหน้าแผนจัดซื้อของ ปตท.",
+      "url": "https://procurement.pttplc.com/th/plan/index"
+    },
+    {
+      "id": "dga-dga-69-0249",
+      "sourceId": "dga-procurement",
+      "url": "https://www.dga.or.th/procurement/tender/144268/",
+      "kind": "bid",
+      "title": "งานจ้างบริการซอฟต์แวร์ปัญญาประดิษฐ์เพื่อเพิ่มประสิทธิภาพการทำงานในองค์กร ครั้งที่ 2",
+      "organization": "สำนักงานพัฒนารัฐบาลดิจิทัล (DGA)",
+      "sector": "government",
+      "category": "Generative AI",
+      "method": "e-Bidding",
+      "publishedAt": "2026-11-18",
+      "ended": true
+    },
+    {
+      "id": "ptt-plan:จัดซื้อคอมพิวเตอร์เพื่อสนับสนุนงาน ai space",
+      "sourceId": "ptt-plans",
+      "title": "จัดซื้อคอมพิวเตอร์เพื่อสนับสนุนงาน AI Space",
+      "organization": "บริษัท ปตท. จำกัด (มหาชน)",
+      "sector": "state",
+      "kind": "plan",
+      "category": "AI Infrastructure",
+      "publishedAt": "2026-10-19",
+      "budget": 695500,
+      "summary": "ประกาศแผนของ ปตท. คาดประกาศจัดซื้อจัดจ้าง พ.ย. 2569 ค้นด้วยชื่อโครงการในหน้าแผนจัดซื้อของ ปตท.",
+      "url": "https://procurement.pttplc.com/th/plan/index"
+    },
+    {
+      "id": "ptt-plan:งานจ้างพัฒนา seam-ai report generator",
+      "sourceId": "ptt-plans",
+      "title": "งานจ้างพัฒนา SEAM-AI Report Generator",
+      "organization": "บริษัท ปตท. จำกัด (มหาชน)",
+      "sector": "state",
+      "kind": "plan",
+      "category": "AI Solution",
+      "publishedAt": "2026-10-08",
+      "budget": 21400000,
+      "summary": "ประกาศแผนของ ปตท. คาดประกาศจัดซื้อจัดจ้าง ต.ค. 2569 ค้นด้วยชื่อโครงการในหน้าแผนจัดซื้อของ ปตท.",
+      "url": "https://procurement.pttplc.com/th/plan/index"
+    },
+    {
+      "id": "dga-136604",
+      "sourceId": "dga-procurement",
+      "url": "https://www.dga.or.th/procurement/purchase/plan/136604/",
+      "kind": "plan",
+      "title": "งานจ้างบริการคลาวด์ด้านปัญญาประดิษฐ์ (AI Cloud Services)",
+      "organization": "สำนักงานพัฒนารัฐบาลดิจิทัล (DGA)",
+      "sector": "government",
+      "category": "AI Infrastructure",
+      "method": null,
+      "publishedAt": "2026-06-25"
+    },
+    {
+      "id": "dga-dga-69-0160",
+      "sourceId": "dga-procurement",
+      "url": "https://www.dga.or.th/procurement/tender/136369/",
+      "kind": "bid",
+      "title": "งานจ้างบริการแพลตฟอร์มตรวจสอบข้อมูลอัจฉริยะและบริหารจัดการกระบวนงานภาครัฐแบบเบ็ดเสร็จ (AI Data Verification and Government Process Automation Platform)",
+      "organization": "สำนักงานพัฒนารัฐบาลดิจิทัล (DGA)",
+      "sector": "government",
+      "category": "Data Analytics",
+      "method": "e-Bidding",
+      "publishedAt": "2026-06-19",
+      "ended": true
+    },
+    {
+      "id": "scbx-news:/th/news/scbx-scg-ai-collaboration/",
+      "sourceId": "scbx-news",
+      "title": "SCBX ผนึก SCG ลงนามความร่วมมือด้าน AI และการบริหารจัดการทรัพย์สินทางปัญญา",
+      "organization": "กลุ่มเอสซีบี เอกซ์ (SCBX)",
+      "sector": "enterprise",
+      "kind": "news",
+      "category": "AI Solution",
+      "publishedAt": "2026-03-23",
+      "url": "https://www.scbx.com/th/news/scbx-scg-ai-collaboration/"
+    },
+    {
+      "id": "dga-dga-69-0072",
+      "sourceId": "dga-procurement",
+      "url": "https://www.dga.or.th/procurement/tender/129770/",
+      "kind": "bid",
+      "title": "งานจ้างบริการระบบเครื่องมือกลางปัญญาประดิษฐ์จดจำใบหน้าสำหรับหน่วยงานภาครัฐ (AI Facial Recognition for Government)",
+      "organization": "สำนักงานพัฒนารัฐบาลดิจิทัล (DGA)",
+      "sector": "government",
+      "category": "Computer Vision",
+      "method": "e-Bidding",
+      "publishedAt": "2025-12-29",
+      "ended": true
+    }
+  ]
+}
