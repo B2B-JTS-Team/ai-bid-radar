@@ -7,7 +7,8 @@ import {
 } from 'lucide-react'
 import initialFeed from '../public/data/feed.json'
 import { ActivityPanel, EgpSearchNote, FreshnessPanel, SearchBox, SearchHero, WatchPanel } from './Discovery'
-import { isProjectId, normalizeSearch, searchScore } from './search'
+import { normalizeSearch, searchScore } from './search'
+import { egpArchiveId, egpReferenceId, isEgpRecord, officialEgp, officialEgpSearchUrl } from './egp-links'
 
 const types = {
   open: { text: 'เปิดรับข้อเสนอ', icon: Gavel, color: 'green' },
@@ -34,9 +35,7 @@ const timeFormatter = new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute
 const moneyFormatter = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 2 })
 const labels = { government: 'ภาครัฐ', enterprise: 'ภาคเอกชน', state: 'รัฐวิสาหกิจ' }
 const stages = { review: 'กำลังพิจารณา', preparing: 'เตรียมยื่น', submitted: 'ยื่นแล้ว', paused: 'พักไว้' }
-const egpSourceId = 'egp-govspending'
-const officialEgp = 'https://process5.gprocurement.go.th/egp-agpc01-web/announcement'
-const emptyEgp = { query: '', status: 'idle', items: [], dataUpdatedAt: null }
+const emptyEgp = { query: '', status: 'idle', items: [], archiveCount: 0, referenceCount: 0, dataUpdatedAt: null }
 const calendarDay = new Intl.DateTimeFormat('th-TH', { day: 'numeric', timeZone: 'Asia/Bangkok' })
 const dateOf = item => item.publishedAt || item.recordedAt || ''
 const checklistItems = ['ขอบเขตงานตรงกับโซลูชัน', 'ตรวจคุณสมบัติและผลงานอ้างอิง', 'ยืนยันเอกสารและเวลายื่น']
@@ -107,7 +106,7 @@ function Opportunity({ item, saved, onSave, onOpen, stage }) {
   return <article className="opportunity">
     <div className="op-row-top">
       <span className={'op-icon ' + color}><Icon size={19} /></span>
-      <div className="op-kicker"><Tag type={status} />{item.method && <span className="method">{item.method}</span>}{item.sourceId === egpSourceId && <span className="method egp-chip">e-GP</span>}{stage && <span className="method sales-chip">{stages[stage]}</span>}</div>
+      <div className="op-kicker"><Tag type={status} />{item.method && <span className="method">{item.method}</span>}{isEgpRecord(item) && <span className="method egp-chip">{item.sourceId === egpReferenceId ? 'อ้างอิงจาก e-GP' : 'e-GP'}</span>}{stage && <span className="method sales-chip">{stages[stage]}</span>}</div>
       <button className={'icon-btn save-btn ' + (saved ? 'is-saved' : '')} title={saved ? 'เลิกติดตาม' : 'บันทึกเพื่อติดตาม'} aria-label={saved ? 'เลิกติดตาม' : 'บันทึกเพื่อติดตาม'} aria-pressed={saved} onClick={() => onSave(item)}><Bookmark size={18} /></button>
     </div>
     <button className="op-title" onClick={() => onOpen(item)}>{item.title}</button>
@@ -169,11 +168,13 @@ function Detail({ item, tracking, onClose, onSave, onTracking }) {
   const [egpDetail, setEgpDetail] = useState({ state: 'idle' })
   const [copyFeedback, setCopyFeedback] = useState('')
   const saved = Boolean(tracking)
-  const isEgp = item.sourceId === egpSourceId
+  const isArchive = item.sourceId === egpArchiveId
+  const isEgp = isEgpRecord(item)
   const documents = [item.projectId, ...(item.documentNumbers || [])].filter(Boolean)
   const evidence = egpDetail.data
   const estimated = item.referencePrice ?? (item.budgetType === 'reference' ? item.budget : null)
   const timeline = [
+    ['เผยแพร่แผนจัดซื้อ', item.planDate],
     [item.kind === 'tor' ? 'เผยแพร่ร่าง TOR' : item.kind === 'plan' ? 'เผยแพร่แผนจัดซื้อ' : 'เผยแพร่ประกาศ', item.publishedAt],
     ['กำหนดยื่นข้อเสนอ', item.deadline],
     ['บันทึกผลในระบบ', evidence?.recordedAt || item.recordedAt],
@@ -184,7 +185,7 @@ function Detail({ item, tracking, onClose, onSave, onTracking }) {
     ref.current.showModal()
   }, [])
   useEffect(() => {
-    if (!isEgp || !item.projectId || !item.budgetYear) return
+    if (!isArchive || !item.projectId || !item.budgetYear) return
     const abort = new AbortController()
     setEgpDetail({ state: 'loading' })
     const query = new URLSearchParams({ projectId: item.projectId, year: item.budgetYear })
@@ -196,7 +197,7 @@ function Detail({ item, tracking, onClose, onSave, onTracking }) {
       .then(data => setEgpDetail({ state: 'ok', data }))
       .catch(() => { if (!abort.signal.aborted) setEgpDetail({ state: 'unavailable' }) })
     return () => abort.abort()
-  }, [isEgp, item.projectId, item.budgetYear])
+  }, [isArchive, item.projectId, item.budgetYear])
   return <dialog ref={ref} className="detail-dialog" onCancel={onClose} onClick={event => {
     if (event.target === event.currentTarget) onClose()
   }}>
@@ -215,11 +216,11 @@ function Detail({ item, tracking, onClose, onSave, onTracking }) {
       <div className="detail-facts">
         <div><span>หมวดโซลูชัน</span><strong>{item.category}</strong></div>
         <div><span>{item.budgetType === 'reference' ? 'ราคากลาง' : 'วงเงิน'}</span><strong>{budgetLabel(item.budget)}</strong></div>
-        <div><span>{item.publishedAt ? 'วันที่ประกาศ' : 'วันที่บันทึกข้อมูล'}</span><strong>{formatDate(item.publishedAt || item.recordedAt)}</strong></div>
+        <div><span>{item.publishedAt ? 'วันที่ประกาศ' : item.verifiedAt ? 'วันที่ข้อมูลอ้างอิง' : 'วันที่บันทึกข้อมูล'}</span><strong>{formatDate(item.publishedAt || item.recordedAt || item.verifiedAt)}</strong></div>
         <div><span>กำหนดปิดรับ</span><strong>{item.deadline ? formatDate(item.deadline) + (item.deadline.length > 10 ? ' ' + timeFormatter.format(new Date(item.deadline)) + ' น.' : '') : 'ตรวจสอบจากต้นทาง'}</strong></div>
       </div>
       {item.summary && <p className="detail-summary">{item.summary}</p>}
-      {isEgp && <section className="award-info">
+      {isArchive && <section className="award-info">
         <h3>ราคากลางและผลจัดซื้อ</h3>
         <div className="award-prices">
           <div><span>ราคากลาง</span><strong>{budgetLabel(estimated)}</strong></div>
@@ -230,7 +231,7 @@ function Detail({ item, tracking, onClose, onSave, onTracking }) {
         {evidence?.winners?.length > 0 && <div className="bid-list"><strong>ผู้ได้รับสัญญา</strong>{evidence.winners.map((winner, index) => <div key={winner.name + index}><span>{winner.name}</span><b>{budgetLabel(winner.price)}</b></div>)}</div>}
         {evidence?.bids?.length > 0 && <details className="bid-list"><summary>ผู้เสนอราคา ({evidence.bids.length})</summary>{evidence.bids.map(({ name, price }) => <div key={name + price}><span>{name}</span><b>{budgetLabel(price)}</b></div>)}</details>}
       </section>}
-      {timeline.length > 1 && <>
+      {(timeline.length > 1 || item.planDate) && <>
         <h3>ลำดับเหตุการณ์ที่พบ</h3>
         <ol className="project-timeline">{timeline.map(([label, date]) => <li key={label + date}><time dateTime={date}>{formatDate(date)}</time>{label}</li>)}</ol>
       </>}
@@ -244,7 +245,8 @@ function Detail({ item, tracking, onClose, onSave, onTracking }) {
         <label className="note-label">บันทึกสำหรับติดตาม<textarea rows={3} value={tracking.notes || ''} onChange={event => onTracking({ notes: event.target.value })} placeholder="เช่น เตรียมทีมเทคนิคและตรวจคุณสมบัติผู้ยื่น" /></label>
       </div>}
       <div className="detail-actions">
-        <a className="button dark" href={item.url} target="_blank" rel="noopener noreferrer">{isEgp ? 'เปิดข้อมูล e-GP ต้นทาง' : 'เปิดประกาศต้นทาง'} <ExternalLink size={16} /></a>
+        <a className="button dark" href={isEgp ? officialEgpSearchUrl(item.projectId) : item.url} target="_blank" rel="noopener noreferrer">{isEgp ? 'เปิดใน e-GP ทางการ' : 'เปิดประกาศต้นทาง'} <ExternalLink size={16} /></a>
+        {isArchive && <a className="button secondary" href={item.url} target="_blank" rel="noopener noreferrer">ข้อมูล Government Spending <ExternalLink size={15} /></a>}
         <button className="button secondary" onClick={() => onSave(item)}>{saved ? <Check size={16} /> : <Bookmark size={16} />}{saved ? 'ติดตามแล้ว' : 'บันทึก'}</button>
         {item.deadline && stateOf(item) === 'open' && <button className="button secondary" onClick={() => saveCalendar(item)}><CalendarDays size={16} />เพิ่มลงปฏิทิน</button>}
       </div>
@@ -426,8 +428,8 @@ export default function App() {
       (!filters.get('day') || itemDay === filters.get('day')) &&
       (!age || (item.publishedAt && daysUntil(item.publishedAt) >= 1 - Number(age))) &&
       (!filters.get('min') || item.budget >= Number(filters.get('min'))) &&
-      (scope !== 'egp' || item.sourceId === egpSourceId) &&
-      (scope !== 'radar' || item.sourceId !== egpSourceId)
+      (scope !== 'egp' || isEgpRecord(item)) &&
+      (scope !== 'radar' || !isEgpRecord(item))
   }).sort((a, b) => {
     if (filters.get('sort') === 'deadline') {
       const first = stateOf(a.item) === 'open' ? a.item.deadline : '9999'
@@ -447,7 +449,7 @@ export default function App() {
   const checkedSources = feed.sources.filter(source => source.state !== 'failed')
   const currentTitle = navigation.find(([key]) => key === page)[1]
   const working = Boolean(feed.checkedAt && daysUntil(feed.checkedAt) >= -1 && checkedSources.length > 0 && !syncFailed)
-  const sourceEgpDate = feed.sources.find(source => source.id === egpSourceId)?.dataUpdatedAt
+  const sourceEgpDate = feed.sources.find(source => source.id === egpArchiveId)?.dataUpdatedAt
   const updatedText = feed.checkedAt ? formatDate(feed.checkedAt) + ' · ' + timeFormatter.format(new Date(feed.checkedAt)) + ' น.' : ''
   const activityDays = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(Date.now() - (6 - index) * 86400000)
@@ -462,9 +464,7 @@ export default function App() {
   const watches = watchQueries.map(query => ({ query, count: newItems.filter(item => searchScore(item, query) > 0).length }))
   const matchNotice = newItems.filter(item => watchQueries.some(query => searchScore(item, query) > 0))
   const savedItems = Object.values(saved).filter(entry => !stageFilter || (entry.stage || 'review') === stageFilter)
-  const likelyProjectId = isProjectId(submittedQuery)
-  const govspendingHref = 'https://govspending.data.go.th/search?' + new URLSearchParams(likelyProjectId ? { project_id: likelyProjectId } : { search: submittedQuery })
-  const officialSearchHref = submittedQuery ? officialEgp + '?' + new URLSearchParams({ keywordSearch: normalizeSearch(submittedQuery), advancedSearch: 'true' }) : officialEgp
+  const officialSearchHref = officialEgpSearchUrl(submittedQuery)
   const preferredScope = filters.get('source') || ''
   const watched = watchQueries.some(value => normalizeSearch(value) === normalizeSearch(submittedQuery))
   const searchFromHero = value => {
@@ -603,7 +603,7 @@ export default function App() {
                   <label>วันที่ประกาศ<select aria-label="วันที่ประกาศ" value={filters.get('age') || ''} onChange={event => updateFilters({ age: event.target.value, day: '' })}><option value="">ทุกช่วง</option><option value="1">วันนี้</option><option value="7">7 วันล่าสุด</option><option value="30">30 วันล่าสุด</option></select></label>
                 </div>}
               </div>
-              {page === 'opportunities' && <EgpSearchNote query={remoteQuery} count={egpItems.length} status={activeEgp.status} date={(activeEgp.dataUpdatedAt || sourceEgpDate) && formatDate(activeEgp.dataUpdatedAt || sourceEgpDate)} href={govspendingHref} />}
+              {page === 'opportunities' && <EgpSearchNote query={remoteQuery} count={activeEgp.archiveCount} referenceCount={activeEgp.referenceCount} status={activeEgp.status} date={(activeEgp.dataUpdatedAt || sourceEgpDate) && formatDate(activeEgp.dataUpdatedAt || sourceEgpDate)} href={officialSearchHref} />}
               <div className="results-label">
                 <strong>พบ {matchingItems.length} รายการ{submittedQuery && ' สำหรับ “' + submittedQuery + '”'}{filters.get('day') && ' · ' + formatDate(filters.get('day'))}</strong>
                 <div className="results-actions">
@@ -611,7 +611,7 @@ export default function App() {
                   {filters.size > 0 && <button className="plain-link" onClick={() => goto(page)}>ล้างตัวกรอง <X size={15} /></button>}
                 </div>
               </div>
-              {matchingItems.length ? <div className={page === 'opportunities' ? 'cards opportunity-results' : 'result-grid'}>{matchingItems.slice(0, limit).map(card)}</div> : activeEgp.status === 'loading' ? <div className="empty-state"><p>กำลังค้นข้อมูลจาก Government Spending</p></div> : <EmptyState title="ไม่พบรายการที่ตรงคำค้น" text="ลองใช้คำสั้นลง ค้นด้วยเลขโครงการ หรือลดตัวกรองบางรายการ" action={<button className="button secondary" onClick={() => goto(page)}>ดูรายการทั้งหมด</button>} />}
+              {matchingItems.length ? <div className={page === 'opportunities' ? 'cards opportunity-results' : 'result-grid'}>{matchingItems.slice(0, limit).map(card)}</div> : activeEgp.status === 'loading' ? <div className="empty-state"><p>กำลังค้นข้อมูลจาก Government Spending</p></div> : <EmptyState title={remoteQuery ? 'ยังไม่พบในผลค้นหาของเรดาร์' : 'ไม่พบรายการที่ตรงคำค้น'} text={remoteQuery ? 'ค้นคำเดิมใน e-GP ทางการเพื่อตรวจประกาศและสถานะล่าสุด' : 'ลองใช้คำสั้นลง ค้นด้วยเลขโครงการ หรือลดตัวกรองบางรายการ'} action={remoteQuery ? <a className="button dark" href={officialSearchHref} target="_blank" rel="noopener noreferrer">ค้นคำเดิมใน e-GP <ExternalLink size={16} /></a> : <button className="button secondary" onClick={() => goto(page)}>ดูรายการทั้งหมด</button>} />}
               {matchingItems.length > limit && <button className="button secondary load-more" onClick={() => setLimit(limit + 9)}>แสดงเพิ่มเติม <ChevronDown size={16} /></button>}
             </section>
             {page === 'opportunities' && <aside className="dashboard-aside">{insightPanels}</aside>}

@@ -32,7 +32,7 @@ export function FreshnessPanel({ date, egpDate, known, total, loading, failed, o
   return <section className="panel freshness-panel">
     <div className="panel-heading"><span className="section-icon"><Database size={18}/></span><h2>สถานะข้อมูล</h2><button type="button" className="icon-btn" title="ตรวจฟีดล่าสุด" aria-label="ตรวจฟีดล่าสุด" disabled={loading} onClick={onRefresh}><RotateCw size={16} className={loading ? 'spinning' : undefined}/></button></div>
     <div className="freshness-row"><span><i className={failed ? 'dim' : ''}/>{failed ? 'การตรวจล่าสุดขัดข้อง' : 'ตรวจฟีดล่าสุด'}</span><strong>{date || 'กำลังตรวจ'}</strong></div>
-    <div className="freshness-row"><span>ข้อมูล e-GP ณ วันที่</span><strong>{egpDate || 'ยังไม่ทราบ'}</strong></div>
+    <div className="freshness-row"><span>ชุดข้อมูล Government Spending</span><strong>{egpDate || 'ยังไม่ทราบ'}</strong></div>
     <button className="plain-link" onClick={onSources}>ดูแหล่งข้อมูล ({known}/{total}) <ArrowUpRight size={14}/></button>
   </section>
 }
@@ -64,18 +64,19 @@ export function WatchPanel({ watches, onOpen, onRemove }) {
   </section>
 }
 
-export function EgpSearchNote({ query, count, status, date, href }) {
+export function EgpSearchNote({ query, count, referenceCount, status, date, href }) {
   if (!query || query.length < 2) return null
+  const archiveMessage = count === 0 ? 'ยังไม่พบในชุดข้อมูล Government Spending' : 'พบ ' + count + ' ผลจาก Government Spending'
   const message = {
-    loading: 'กำลังค้นข้อมูล e-GP ผ่าน Government Spending',
+    loading: 'กำลังค้นชุดข้อมูล Government Spending',
     failed: 'ค้น Government Spending ไม่สำเร็จในรอบนี้',
-    partial: 'พบ ' + count + ' ผลจาก Government Spending (บางปีงบตอบไม่สำเร็จ)',
-    ok: 'พบ ' + count + ' ผลจาก Government Spending'
+    partial: archiveMessage + ' (ตรวจข้อมูลได้ไม่ครบ)',
+    ok: archiveMessage
   }[status]
   if (!message) return null
   return <div className="egp-search-note" role="status">
     <Building2 size={17} />
-    <span>{message}{date && ' · ข้อมูลต้นทาง ณ ' + date}</span>
-    <a className="plain-link" href={href} target="_blank" rel="noopener noreferrer">ค้นที่ต้นทาง <ArrowUpRight size={14}/></a>
+    <span>{message}{date && ' · ชุดข้อมูล ณ ' + date}{referenceCount > 0 && <><br />พบข้อมูลอ้างอิงจาก e-GP {referenceCount} รายการ</>}</span>
+    <a className="plain-link" href={href} target="_blank" rel="noopener noreferrer">ค้นใน e-GP ทางการ <ArrowUpRight size={14}/></a>
   </div>
 }

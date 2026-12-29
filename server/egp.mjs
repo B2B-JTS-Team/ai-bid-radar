@@ -1,11 +1,13 @@
 import { isProjectId, normalizeSearch } from '../src/search.js'
+import { egpArchiveId, officialEgpSearchUrl } from '../src/egp-links.js'
+import { searchVerifiedEgp } from './egp-verified.mjs'
 import { ai, thaiDate, classify, methodOf, unrelatedContract, validDate } from './tender.mjs'
 
 const api = 'https://api-govspending.data.go.th/api/get/egp/'
 const portal = 'https://govspending.data.go.th/search'
 const resultLimit = 20
 export const egpSource = {
-  id: 'egp-govspending',
+  id: egpArchiveId,
   name: 'e-GP · Thailand Government Spending',
   description: 'ข้อมูล e-GP ที่เผยแพร่ผ่านพอร์ทัลข้อมูลการใช้จ่ายภาครัฐของ DGA รวมถึงวงเงิน ราคากลาง และผลการจัดซื้อเมื่อมีข้อมูล',
   url: portal
@@ -93,16 +95,55 @@ function consolidate(results) {
   return { items: [...items.values()], partial: completed.length < results.length }
 }
 
+async function lookupProjectDetails(projectId, years) {
+  const results = await Promise.allSettled(years.map(async year => {
+    const data = await govRequest('project_detail?' + new URLSearchParams({ project_id: projectId, year }))
+    const item = data?.project
+    if (String(item?.project_id ?? '') !== projectId) return []
+    return [fromRow({
+      ...item,
+      dept: { name: item.dept },
+      dept_sub: { name: item.dept_sub },
+      province: { name: item.province?.replace(/^จ\./, '') },
+      org_unit: { name: item.org_unit },
+      project_status: { name: item.status },
+      purchase_method: { name: item.purchase_method }
+    })].filter(Boolean)
+  }))
+  return consolidate(results)
+}
+
 export async function searchEgp(query) {
   const name = normalizeSearch(query)
   const projectId = isProjectId(name)
   const year = projectId ? 2500 + Number(projectId.slice(0, 2)) : fiscalYear()
   const years = projectId ? [year, year + 1] : [year, year - 1]
+  const references = searchVerifiedEgp(query)
   const [results, dataUpdatedAt] = await Promise.all([
     Promise.allSettled(years.map(y => queryYear({ year: y, projectId, name: projectId ? undefined : name }))),
     sourceDate().catch(() => null)
   ])
-  return { ...consolidate(results), dataUpdatedAt, years }
+  const hasArchive = results.some(result => result.status === 'fulfilled')
+  let archive = hasArchive ? consolidate(results) : { items: [], partial: true }
+  if (projectId) {
+    archive.items = archive.items.filter(item => item.projectId === projectId)
+    if (!archive.items.length && !references.length) {
+      const detail = await lookupProjectDetails(projectId, years).catch(() => ({ items: [], partial: true }))
+      archive = { items: detail.items, partial: archive.partial || detail.partial }
+    }
+  }
+
+  const archiveIds = new Set(archive.items.map(item => item.projectId))
+  const extra = references.filter(item => !archiveIds.has(item.projectId))
+  return {
+    items: [...archive.items, ...extra],
+    archiveCount: archive.items.length,
+    referenceCount: extra.length,
+    partial: archive.partial,
+    dataUpdatedAt,
+    years,
+    officialUrl: officialEgpSearchUrl(query)
+  }
 }
 
 export async function collectEgp() {
