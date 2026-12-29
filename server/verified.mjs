@@ -2,6 +2,7 @@
 // ผูกข้อมูลกับ URL ของเอกสารฉบับเดียวกันเพื่อป้องกันการใช้กับประกาศฉบับแก้ไข
 export const verified = {
   'https://www.etda.or.th/getattachment/2d8fe666-272c-4431-a7a9-535a88f7789c/announce.pdf.aspx': {
+    documentNumbers: ['34/2570'],
     budget: 6953125.17,
     budgetType: 'reference',
     deadline: '2027-01-08T12:00:00+07:00',

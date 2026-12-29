@@ -1,5 +1,7 @@
 import { load } from 'cheerio'
 import { verified } from './verified.mjs'
+import { ai, unrelatedContract, westernNumbers, validDate, thaiDate, classify, methodOf } from './tender.mjs'
+import { collectEgp, egpSource } from './egp.mjs'
 
 const dga = 'https://www.dga.or.th'
 const etda = 'https://www.etda.or.th'
@@ -12,56 +14,14 @@ const pttPlan = ptt + '/th/plan/index'
 const timeout = 12500
 const retentionDays = 365
 
-const ai = /ปัญญาประดิษฐ์|\b(?:AI|GenAI|OCR|LLM|RAG|chatbot|speech.to.text|computer vision|machine learning|data analytics|copilot)\b|แชตบอต|เเชตบอต|จดจำใบหน้า|วิเคราะห์ข้อมูลอัจฉริยะ/i
-const unrelatedContract = /รถตู้|จัดนิทรรศการ|จัดกิจกรรม|จัดการศึกษาดูงาน|จัด(?:การ)?อบรม|ฝึกอบรม|จัดประชุม|จัดการประชุม|บริหารจัดการประชุม|ปรับปรุงสำนักงาน|พัฒนาทักษะ|ซ่อม|เช่า(?:สถานที่|รถ)/i
 const adoption = /ใช้\s*(?:AI|ปัญญาประดิษฐ์)|นำ\s*(?:AI|ปัญญาประดิษฐ์)|(?:ลงทุน|พัฒนา|ผนึก|ร่วมมือ|เดินหน้า|ขับเคลื่อน|ยกระดับ|พลิกโฉม|จับมือ|เซ็น|ลงนาม).{0,80}(?:AI|ปัญญาประดิษฐ์|แชตบอต)|\b(?:deploy|implement|adopt|pilot|strategic MOU)\b/i
 const unrelatedNews = /ได้รับรางวัล|คว้า.{0,15}รางวัล|คว้าชัย|awards?|consumer ai adoption|เปิดตัวรายงาน|วัฒนธรรมที่ขับเคลื่อน|แฮกกาธอน|hackathon|เปิดหลักสูตร|รายงาน(?:วิจัย|ผลสำรวจ)|outlook|ทักษะ|ชวนสมัคร/i
-const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
-const longMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม']
-
 function clean(value = '') {
   return value.replace(/\s+/g, ' ').trim()
 }
 
 function plain(value = '') {
   return clean(load(value, null, false).text())
-}
-
-function westernNumbers(value) {
-  return value.replace(/[๐-๙]/g, digit => String('๐๑๒๓๔๕๖๗๘๙'.indexOf(digit)))
-}
-
-function validDate(value) {
-  return value && Number.isFinite(Date.parse(value)) ? value : null
-}
-
-function thaiDate(value) {
-  const normalized = westernNumbers(value)
-  const match = normalized.match(/(\d{1,2})\s+([ก-๙.]+)\s+(\d{4})/)
-  if (!match) return null
-  const [, day, month, year] = match
-  const monthIndex = Math.max(months.indexOf(month), longMonths.indexOf(month))
-  if (monthIndex < 0) return null
-  const yearNumber = Number(year)
-  return validDate([yearNumber > 2400 ? yearNumber - 543 : yearNumber, String(monthIndex + 1).padStart(2, '0'), day.padStart(2, '0')].join('-'))
-}
-
-function classify(title) {
-  if (/chatbot|แชตบอต|สนทนา|voice bot/i.test(title)) return 'Chatbot'
-  if (/ocr|document intelligence|เอกสารอัจฉริยะ/i.test(title)) return 'OCR'
-  if (/face|จดจำใบหน้า|computer vision|ตรวจจับภาพ/i.test(title)) return 'Computer Vision'
-  if (/data analytics|วิเคราะห์ข้อมูล|คาดการณ์|predictive|data verification/i.test(title)) return 'Data Analytics'
-  if (/genai|generative|llm|copilot|ai agent|agentic|ซอฟต์แวร์ปัญญาประดิษฐ์เพื่อเพิ่มประสิทธิภาพ/i.test(title)) return 'Generative AI'
-  if (/cloud|คลาวด์/i.test(title)) return 'AI Infrastructure'
-  return 'AI Solution'
-}
-
-function methodOf(label) {
-  if (/e[\s-]?bidding|ประกวดราคาอิเล็กทรอนิกส์/i.test(label)) return 'e-Bidding'
-  if (/เฉพาะเจาะจง/.test(label)) return 'เฉพาะเจาะจง'
-  if (/วิธีคัดเลือก/.test(label)) return 'วิธีคัดเลือก'
-  if (/เชิญชวน|ประกวดราคา|เสนอราคา/.test(label)) return 'Bidding'
-  return null
 }
 
 async function request(url, init) {
@@ -139,7 +99,8 @@ async function dgaContracts() {
       sector: 'government',
       category: classify(title),
       method: methodOf(title),
-      publishedAt
+      publishedAt,
+      documentNumbers: projectCode ? [projectCode] : []
     }
     if (!item.title) continue
     const key = projectCode || entry.id
@@ -268,6 +229,7 @@ async function newsroom({ url, sourceId, organization, sector, pagePattern }) {
 }
 
 const adapters = [
+  { ...egpSource, collect: collectEgp },
   {
     id: 'dga-procurement', name: 'DGA · จัดซื้อจัดจ้าง', url: dga + '/procurement/tender/',
     description: 'ประกาศประมูล ร่าง TOR และแผนจัดซื้อของสำนักงานพัฒนารัฐบาลดิจิทัล',
@@ -303,22 +265,29 @@ export async function refreshFeed(previous) {
   const sources = adapters.map(({ collect: _collect, ...source }, index) => {
     const entry = results[index]
     const succeeded = entry.status === 'fulfilled'
+    const previousSource = previous.sources?.find(item => item.id === source.id)
+    const outcome = Array.isArray(entry.value) ? { items: entry.value } : entry.value
     const old = previous.items.filter(item => item.sourceId === source.id && (item.kind !== 'news' || !unrelatedNews.test(item.title)))
     // On procurement success the current official list is authoritative, including removals.
     // Retain recent newsroom results that rotate out of the front page.
     const records = succeeded
-      ? (source.id.endsWith('-news') ? [...old, ...entry.value] : entry.value)
+      ? (source.id.endsWith('-news') || outcome.partial ? [...old, ...outcome.items] : outcome.items)
       : old
     for (const item of records) {
-      const published = Date.parse(item.publishedAt)
+      const published = Date.parse(item.publishedAt || item.recordedAt)
       if (published >= secondsAgo && published <= Date.now() + 86400000) items.set(item.id, item)
     }
     if (!succeeded) console.warn(source.id + ': ' + entry.reason?.message)
-    return { ...source, state: succeeded ? 'ok' : 'failed' }
+    return {
+      ...source,
+      state: succeeded ? (outcome.partial ? 'partial' : 'ok') : 'failed',
+      lastSuccessfulAt: succeeded ? checkedAt : (previousSource?.lastSuccessfulAt ?? null),
+      ...(outcome?.dataUpdatedAt || previousSource?.dataUpdatedAt ? { dataUpdatedAt: outcome?.dataUpdatedAt || previousSource.dataUpdatedAt } : {})
+    }
   })
   return {
     checkedAt,
     sources,
-    items: [...items.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    items: [...items.values()].sort((a, b) => (b.publishedAt || b.recordedAt).localeCompare(a.publishedAt || a.recordedAt))
   }
 }
