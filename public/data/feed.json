@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-30T03:39:45.408Z",
+  "checkedAt": "2026-12-31T03:48:57.943Z",
   "sources": [
     {
       "id": "egp-govspending",
@@ -7,7 +7,7 @@
       "description": "ข้อมูล e-GP ที่เผยแพร่ผ่านพอร์ทัลข้อมูลการใช้จ่ายภาครัฐของ DGA รวมถึงวงเงิน ราคากลาง และผลการจัดซื้อเมื่อมีข้อมูล",
       "url": "https://govspending.data.go.th/search",
       "state": "ok",
-      "lastSuccessfulAt": "2026-12-30T03:39:45.408Z",
+      "lastSuccessfulAt": "2026-12-31T03:48:57.943Z",
       "dataUpdatedAt": "2026-10-31"
     },
     {
@@ -24,7 +24,7 @@
       "url": "https://www.etda.or.th/th/newsevents/announce/etda-procurement.aspx",
       "description": "ประกาศจัดซื้อและจ้างงานเทคโนโลยีจาก สพธอ.",
       "state": "ok",
-      "lastSuccessfulAt": "2026-12-30T03:39:45.408Z"
+      "lastSuccessfulAt": "2026-12-31T03:48:57.943Z"
     },
     {
       "id": "ptt-plans",
@@ -32,7 +32,7 @@
       "url": "https://procurement.pttplc.com/th/plan/index",
       "description": "แผนจัดซื้อจัดจ้างที่ลงประกาศบนระบบจัดหาของ ปตท.",
       "state": "ok",
-      "lastSuccessfulAt": "2026-12-30T03:39:45.408Z"
+      "lastSuccessfulAt": "2026-12-31T03:48:57.943Z"
     },
     {
       "id": "scbx-news",
@@ -40,7 +40,7 @@
       "url": "https://www.scbx.com/th/news/",
       "description": "ข่าวการลงทุนและการนำ AI ไปใช้ที่ SCBX เผยแพร่โดยตรง",
       "state": "ok",
-      "lastSuccessfulAt": "2026-12-30T03:39:45.408Z"
+      "lastSuccessfulAt": "2026-12-31T03:48:57.943Z"
     },
     {
       "id": "true-news",
@@ -48,7 +48,7 @@
       "url": "https://www.true.th/blog/",
       "description": "ข่าวการพัฒนาและใช้งาน AI จากทรู คอร์ปอเรชั่น",
       "state": "ok",
-      "lastSuccessfulAt": "2026-12-30T03:39:45.408Z"
+      "lastSuccessfulAt": "2026-12-31T03:48:57.943Z"
     }
   ],
   "items": [
